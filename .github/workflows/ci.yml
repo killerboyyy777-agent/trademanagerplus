@@ -21,7 +21,7 @@ jobs:
         - asf: 6
           asf_tag: 6.3.11.7
         - asf: 7
-          asf_tag: 7.0.0.9
+          asf_tag: 7.0.0.11
 
     runs-on: ${{ matrix.os }}
 
