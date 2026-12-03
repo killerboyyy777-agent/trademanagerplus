@@ -1,6 +1,6 @@
 ## Summary
 
-What changes, and why.
+Describe what changed and why.
 
 ## Testing
 
@@ -12,4 +12,4 @@ What changes, and why.
 
 ## Notes
 
-Anything reviewers should know: trade-offs, follow-up work, or parts left untested.
+Add anything reviewers should know, such as trade-offs, follow-up work, or parts you left untested.

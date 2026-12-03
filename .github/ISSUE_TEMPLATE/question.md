@@ -6,14 +6,14 @@ labels: question
 assignees: ''
 ---
 
-**Your question**
+## Your question
 
 What are you trying to do, and what is unclear?
 
-**Configuration**
+## Configuration
 
-The `TradeManagerPlus` section of your bot config, with login details removed.
+Include the `TradeManagerPlus` section of your bot config, with login details removed.
 
-**Logs**
+## Logs
 
 If the plugin logged a decision about an offer, include those lines.

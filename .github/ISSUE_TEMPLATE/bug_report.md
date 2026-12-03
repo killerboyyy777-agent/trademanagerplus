@@ -6,26 +6,26 @@ labels: bug
 assignees: ''
 ---
 
-**What happened**
+## What happened
 
-A clear description of the problem, and what you expected instead.
+Describe the problem and what you expected to happen instead.
 
-**Plugin version**
+## Plugin version
 
-The release you installed (for example `1.0.0.0`), or the commit if you built it yourself.
+Include the release you installed (for example `1.0.0.0`), or the commit if you built the plugin yourself.
 
-**ArchiSteamFarm version and variant**
+## ArchiSteamFarm version and variant
 
-For example `6.3.11.7` or `7.0.0.7`, and whether you run `ASF-generic` or another variant.
+Give the version, for example `6.3.11.7` or `7.0.0.11`, and say whether you run `ASF-generic` or another variant.
 
-**Configuration**
+## Configuration
 
-The `TradeManagerPlus` section of your bot config, with login details removed. The rules involved matter far more than the rest of the file.
+Include the `TradeManagerPlus` section of your bot config, with login details removed. The rules involved matter more than the rest of the file.
 
-**Logs**
+## Logs
 
-The relevant lines from ASF's log, including the offer ID and the rule description when the plugin logged them. Keep the surrounding lines, they usually explain which rule matched.
+Include the relevant lines from ASF's log, including the offer ID and the rule description when the plugin logged them. Keep the surrounding lines. They usually show which rule matched.
 
-**Anything else**
+## Anything else
 
-Screenshots of the offer, the items involved, or anything else that helps reproduce it.
+Add screenshots of the offer, the items involved, or anything else that helps reproduce the problem.

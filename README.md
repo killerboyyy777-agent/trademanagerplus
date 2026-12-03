@@ -13,37 +13,37 @@
 
 ---
 
-TradeManagerPlus is a plugin for **[ArchiSteamFarm](https://github.com/JustArchiNET/ArchiSteamFarm)** that lets you accept or decline incoming Steam trade offers with your own rules, based on the items in the offer.
+TradeManagerPlus is a plugin for [ArchiSteamFarm](https://github.com/JustArchiNET/ArchiSteamFarm) that lets you accept or decline incoming Steam trade offers with rules you write about the items in each offer.
 
 > [!WARNING]
 > **Trade automation can lose items.** A plugin that accepts offers cannot know what you actually wanted to keep. Test new rules with small trades first, keep a `Decline` rule for items you never want to give away, and never run an untested configuration on a bot that holds items you cannot afford to lose.
 
 ## Features
 
-- **Item-based rules**: match trades by AppID, item type, rarity, item name, card set size and total item amount, separately for the items you receive and the items you give.
-- **Baskets**: one side of a rule can list several item shapes, so a single rule can ask for "a key plus one card from a 5-card set plus one from an 8-card set" and price them together.
-- **Accept and Decline**: the first matching rule decides what happens to the offer.
-- **Gem pricing**: price cards by how many cards their set has, so a 5-card game and a 15-card game get different prices.
-- **Value comparison**: compare the gem value of both sides, using configured prices, Steam's own gem ("goo") values for backgrounds, emoticons and similar items, or a mix of both.
-- **Market profit**: accept trades where the Steam Community market value of what you receive beats what you give by a flat and/or percentage margin.
-- **Safe by default**: if no rule matches, ASF handles the offer exactly as it would without the plugin. Anything the plugin cannot price is treated as "unknown", never as zero, so an unpriceable item can never make a bad trade look good.
-- **Validation**: every rule is checked when the bot loads. A rule that cannot work is reported in the ASF log and skipped, and so is a malformed `TradeManagerPlus` section, which leaves that bot without rules rather than with rules you did not write.
-- **Inspection**: `TMP STATUS` and `TMP RULES` commands show the loaded configuration.
-- **Automatic updates**: the plugin uses ASF's GitHub plugin update mechanism, so ASF offers new releases on its own.
+- Item rules match trades by AppID, item type, rarity, item name, card set size, and total item amount. You can set these separately for the items you receive and the items you give.
+- Baskets let one side of a rule list several item shapes. A single rule can ask for "a key, one card from a 5-card set, and one from an 8-card set" and price them together.
+- `Accept` and `Decline` rules decide what happens to an offer. The first matching rule wins.
+- Gem pricing sets a card's price by its card set size, so a 5-card game and a 15-card game get different prices.
+- Value comparison compares the gem value of both sides. You can use configured prices, Steam's own gem ("goo") values for backgrounds, emoticons and similar items, or a mix of both.
+- Market profit accepts trades where the market value of what you receive beats what you give by a flat amount, a percentage, or both.
+- The defaults are safe. If no rule matches, ASF handles the offer as it would without the plugin. The plugin treats anything it cannot price as unknown, never as zero, so an unpriceable item cannot make a bad trade look good.
+- Validation runs when the bot loads. The plugin reports a rule that cannot work in the ASF log and skips it. It also skips a malformed `TradeManagerPlus` section, which leaves the bot without rules instead of rules you did not write.
+- `TMP STATUS` and `TMP RULES` show the loaded configuration.
+- Automatic updates use ASF's GitHub plugin update mechanism, so ASF offers new releases on its own.
 
 ## How it interacts with ASF
 
-ASF calls this plugin only for trade offers that ASF itself is **not** willing to accept. That is a limitation of ASF's trade-offer interface (`IBotTradeOffer2` on ASF 6, `IBotTradeOffer` on ASF 7), not of this plugin:
+ASF calls this plugin only for trade offers that ASF itself is not willing to accept. That is a limitation of ASF's trade-offer interface (`IBotTradeOffer2` on ASF 6, `IBotTradeOffer` on ASF 7), not of this plugin:
 
-- An **Accept** rule can rescue an offer that ASF would otherwise ignore or reject. Blacklisted offers are the exception: the plugin never overrides ASF's blacklist, and ASF declines those offers.
-- A **Decline** rule explicitly declines an offer that ASF would otherwise leave untouched (ASF-declined offers are declined by ASF itself).
-- Offers that ASF accepts on its own (for example donations or items matching your `LootableTypes`) are **not** passed to the plugin and cannot be vetoed by it.
+- An `Accept` rule can rescue an offer that ASF would otherwise ignore or reject. Blacklisted offers are the exception. The plugin never overrides ASF's blacklist, and ASF declines those offers.
+- A `Decline` rule declines an offer that ASF would otherwise leave untouched. Offers ASF already declines are handled by ASF itself.
+- ASF accepts some offers on its own, for example donations or items matching your `LootableTypes`. It does not pass those offers to the plugin, so the plugin cannot veto them.
 
 If you need tighter control over all offers, combine this plugin with ASF's `TradingPreferences`, `LootableTypes` and `BotBehaviour` settings.
 
 ## Installation
 
-1. Download the release asset that matches your ASF version from the **[releases page](https://github.com/killerboyyy777/trademanagerplus/releases)**:
+1. Download the release asset that matches your ASF version from the [releases page](https://github.com/killerboyyy777/trademanagerplus/releases):
    - ASF 6.3.11.7: `TradeManagerPlus.zip`
    - ASF 7.0.0.11: `TradeManagerPlus-V7.zip`
 2. Extract the archive into `plugins/TradeManagerPlus` inside your ASF directory, so that `TradeManagerPlus.dll` ends up in that folder.
@@ -191,7 +191,7 @@ Add a top-level `TradeManagerPlus` property to your bot config (for example `con
 | `TradeRules` | `[]` | Ordered list of rules. The first rule that matches wins. |
 | `TradeRules[].Type` | required | `Accept` or `Decline`. |
 | `TradeRules[].Conditions` | empty | Conditions for `TheirItems` (you receive) and `MyItems` (you give). Each side takes one condition object or a list of them (a "basket"). |
-| `TradeRules[].ConditionLogic` | `All` | `All`: every listed shape must be satisfied and every item must belong to some shape. `Any`: at least one shape must be satisfied. |
+| `TradeRules[].ConditionLogic` | `All` | `All` requires every listed shape to be satisfied and every item to belong to some shape. `Any` requires at least one shape to be satisfied. |
 | `TradeRules[].Description` | empty | Free-form text shown in the ASF log and in `TMP RULES`. |
 | `TradeRules[].GemsPerCard` | `0` | Flat price in Steam gems per card received. `0` disables pricing. Offers that pay more are accepted. Cannot be combined with `GemPrices`. |
 | `TradeRules[].GemPrices` | `[]` | Gem price per card, keyed by card set size: `[{ "SetSize": 8, "Gems": 43 }]`. See [Pricing cards](#pricing-cards). |
@@ -203,9 +203,9 @@ Add a top-level `TradeManagerPlus` property to your bot config (for example `con
 
 ### Item conditions
 
-`TheirItems` and `MyItems` accept the same properties. Every property is optional; omitted properties do not restrict matching.
+`TheirItems` and `MyItems` accept the same properties. Every property is optional. Omitted properties do not restrict matching.
 
-Either side also accepts **a list** of condition objects instead of one object. A list describes a basket of different item shapes on one side, so a single rule can ask for a key and two cards from different card sets at once. The single-object form is the same thing with one entry.
+Either side also accepts a list of condition objects instead of one object. A list describes a basket of different item shapes on one side, so a single rule can ask for a key and two cards from different card sets at once. The single-object form is the same thing with one entry.
 
 | Property | Description |
 | --- | --- |
@@ -219,20 +219,20 @@ Either side also accepts **a list** of condition objects instead of one object. 
 | `MinAmount` | Minimum total quantity of items in this condition. `0` means no minimum. |
 | `MaxAmount` | Maximum total quantity of items in this condition. Omit for no maximum. |
 
-**How a side is evaluated:**
+The plugin evaluates a side in this order:
 
 1. A side without conditions, or with an empty condition object, matches anything, including an empty side.
-2. A side with a single condition — written either as one object or as a one-entry list — behaves exactly as it always has: `MinAmount`/`MaxAmount` are checked against the total quantity of items on that side, and the filters then decide whether every item (`All`) or at least one item (`Any`) must match.
-3. In a list with more than one condition, each condition owns its items: `MinAmount`/`MaxAmount` are checked against the total quantity of items that satisfy that condition's own filters, not against the whole side.
-4. In a list, a condition whose filters match no item on the side fails, unless it has no item filters at all (amount-only conditions allow an empty side when `MinAmount` is `0`).
-5. `ConditionLogic` decides how the conditions of a list combine: `All` requires every condition to be satisfied **and** every item on the side to belong to at least one condition, so nothing can be slipped in. `Any` requires at least one condition to be satisfied.
-6. A list entry must describe some items; an entry with no properties is rejected when the list has more than one entry, because it would match anything and defeat the check above.
+2. A side with a single condition, written as either one object or a one-entry list, behaves as before. `MinAmount` and `MaxAmount` are checked against the total quantity of items on that side. The filters decide whether every item (`All`) or at least one item (`Any`) must match.
+3. In a list with more than one condition, each condition owns its items. `MinAmount` and `MaxAmount` are checked against the total quantity of items that satisfy that condition's own filters, not against the whole side.
+4. In a list, a condition whose filters match no item on the side fails. The exception is a condition with no item filters, since amount-only conditions allow an empty side when `MinAmount` is `0`.
+5. `ConditionLogic` decides how the conditions in a list combine. `All` requires every condition to be satisfied and every item on the side to belong to at least one condition, so nothing can be slipped in. `Any` requires at least one condition to be satisfied.
+6. A list entry must describe some items. The plugin rejects an entry with no properties when the list has more than one entry, because it would match anything and defeat the check above.
 
 An item can satisfy more than one condition, so overlapping entries count it for each of them. Keep the entries of a basket disjoint when you want distinct items of each shape.
 
-A rule matches only when **both** `TheirItems` and `MyItems` match.
+A rule matches only when both `TheirItems` and `MyItems` match.
 
-For example, this rule accepts a trade that contains a TF2 key, one card from a 5-card set and one card from an 8-card set — and nothing else — as long as the gems paid cover all three:
+For example, this rule accepts a trade that contains a TF2 key, one card from a 5-card set, and one card from an 8-card set, and nothing else, as long as the gems paid cover all three:
 
 ```json
 {
@@ -253,26 +253,24 @@ For example, this rule accepts a trade that contains a TF2 key, one card from a 
 
 With `ConditionLogic: "Any"` the same list would mean "a key, or a card from a 5-card set, or a card from an 8-card set".
 
-**About `SetSizes`:**
+`SetSizes` filters by how many cards a game's Steam card set contains, not by how many cards are in the trade. The plugin reads that number from the game's card set page (`steamcommunity.com/my/gamecards/<AppID>`), like ASF does, and caches it per AppID for 7 days. A failed lookup is retried after 30 minutes.
 
-`SetSizes` filters by how many cards a game's Steam card set contains — not by how many cards are in the trade. The plugin reads that number from the game's card set page (`steamcommunity.com/my/gamecards/<AppID>`), exactly like ASF does, and caches it per AppID for 7 days. A failed lookup is retried after 30 minutes.
-
-Because a trade can only be matched when the set size is known, items from a game whose set size could not be read **never match a rule that uses `SetSizes`** — the rule stays silent instead of accepting a trade it cannot verify. Set sizes apply to card sets, so combine `SetSizes` with `Types: ["TradingCard"]` (or `FoilTradingCard`) and, if you want whole sets only, a matching `MinAmount`.
+A trade can only be matched when the set size is known, so items from a game whose set size could not be read never match a rule that uses `SetSizes`. The rule stays silent instead of accepting a trade it cannot verify. Set sizes apply to card sets, so combine `SetSizes` with `Types: ["TradingCard"]` or `FoilTradingCard`. Add a matching `MinAmount` if you want whole sets only.
 
 ### Pricing cards
 
-`GemPrices` gives every card a price that depends on how many cards its game's set has, which is how most card shops work: a card from a 5-card set is worth more than a card from a 15-card set. Each entry is `{ "SetSize": 8, "Gems": 43 }`, and the price of a card is looked up by the set size of the game it belongs to.
+`GemPrices` gives every card a price based on how many cards its game's set has. That is how most card shops work. A card from a 5-card set is worth more than a card from a 15-card set. Each entry is `{ "SetSize": 8, "Gems": 43 }`. The plugin looks up a card's price by the set size of the game it belongs to.
 
-- Cards and foil cards of the same set size share the same price. Add `CardEquivalents` when an item is worth several cards — a booster pack is usually 3 cards.
+- Cards and foil cards of the same set size share the same price. Add `CardEquivalents` when an item is worth several cards. A booster pack is usually 3 cards.
 - A set size that is not in the table uses the price of the largest listed set size below it, and a size below the whole table uses the smallest listed price. Add more entries to avoid gaps.
 - If the set size of a game cannot be read from Steam, the card cannot be priced and the rule does not match.
 - `GemsPerCard` is the simpler variant for a flat price per card and cannot be combined with `GemPrices`.
 
-`SteamGems` are worth exactly one gem per unit, and a gem stack already carries its amount, so a sack of 1000 gems counts as 1000. With `Value.Direction` left at its `Buy` default, the rule accepts an offer when the value of what you give covers the value of the cards you receive. That makes the price a minimum: a 3-card offer priced at 129 gems is accepted for 129 gems, for 500 gems, or anything in between, but not for 128.
+`SteamGems` are worth exactly one gem per unit, and a gem stack already carries its amount, so a sack of 1000 gems counts as 1000. With `Value.Direction` left at its `Buy` default, the rule accepts an offer when the value of what you give covers the value of the cards you receive. That makes the price a minimum. A 3-card offer priced at 129 gems is accepted for 129 gems, for 500 gems, or anything in between, but not for 128.
 
 Payment does not have to be gems. Because the same comparison prices both sides, a card-for-card or key-for-card trade works too, as long as every item in the offer can be priced. If you want gems only, restrict the giving side with `"MyItems": { "Types": ["SteamGems"] }`, as the example above does.
 
-The example rule at the top of this section buys any card at its set-size price, counts booster packs as 3 cards and refuses CS items:
+The first rule in the configuration example buys any card at its set-size price, counts booster packs as 3 cards, and refuses CS items:
 
 ```json
 "GemPrices": [
@@ -284,21 +282,21 @@ The example rule at the top of this section buys any card at its set-size price,
 
 ### Comparing value with `Value`
 
-Once a rule prices anything (`GemsPerCard`, `GemPrices` or `ItemPrices`), it compares the gem value of the two sides instead of only counting gems. The side that pays can be anything with a price, which is what makes trades like gems for a TF2 key or normal cards for a foil possible.
+Once a rule prices anything (`GemsPerCard`, `GemPrices` or `ItemPrices`), it compares the gem value of the two sides instead of only counting gems. The side that pays can be anything with a price, so trades like gems for a TF2 key or normal cards for a foil are possible.
 
 | Property | Default | Description |
 | --- | --- | --- |
-| `Value.Direction` | `Buy` | `Buy`: the bot receives goods and pays, so the payment has to be worth at least the goods. `Sell`: the bot gives goods and is paid, so the payment it receives has to be worth at least the goods. |
+| `Value.Direction` | `Buy` | `Buy` means the bot receives goods and pays, so the payment has to be worth at least the goods. `Sell` means the bot gives goods and is paid, so the payment it receives has to be worth at least the goods. |
 | `Value.Factor` | `1` | Multiplier on the goods value, for example `1.1` to demand a 10% margin. |
 | `Value.Offset` | `0` | Flat value added to the goods value before comparing. A negative value accepts slightly worse offers. |
 | `Value.GooTypes` | none | Item types whose Steam gem value ("goo") is read from steamcommunity.com and used as their price, for example `["ProfileBackground", "Emoticon"]`. `["All"]` allows every type. |
 | `Value.Strict` | `true` with goo, `false` otherwise | When true the payment has to be strictly greater than the goods value, so an equal-value offer is rejected. |
 
-**Every item on both sides has to have a price** when the rule prices anything. An item the plugin cannot price makes the rule not match, so a trade cannot be made to look good by adding an unpriced extra. That is deliberate: unknown is never treated as zero.
+Every item on both sides has to have a price when the rule prices anything. An item the plugin cannot price makes the rule not match, so a trade cannot be made to look good by adding an unpriced extra. That is deliberate. Unknown is never treated as zero.
 
 Steam's gem values are read per item type and community AppID from `steamcommunity.com/auction/ajaxgetgoovalueforitemtype`, which is the same value Steam uses when you turn an item into gems. They are cached for 7 days, and a failed lookup is retried after 30 minutes.
 
-`ItemPrices` covers everything that is neither a card nor a gem. Leave `Type` out — or set it to `Unknown` — and filter by `Names` for items ASF cannot classify, such as TF2 keys:
+`ItemPrices` covers everything that is neither a card nor a gem. Leave `Type` out, or set it to `Unknown`, and filter by `Names` for items ASF cannot classify, such as TF2 keys:
 
 ```json
 "ItemPrices": [
@@ -308,7 +306,7 @@ Steam's gem values are read per item type and community AppID from `steamcommuni
 
 ### Market profit with `MarketProfit`
 
-`MarketProfit` accepts an offer when the Steam Community market value of what the bot receives is higher than the value of what it gives. It is independent of the gem engine, so it can be combined with conditions to only buy certain items, or used on its own to catch anything profitable.
+`MarketProfit` accepts an offer when the Steam Community market value of what the bot receives is higher than the value of what it gives. It is independent of the gem engine, so you can combine it with conditions to buy only certain items, or use it on its own to catch anything profitable.
 
 | Property | Default | Description |
 | --- | --- | --- |
@@ -320,21 +318,23 @@ Steam's gem values are read per item type and community AppID from `steamcommuni
 
 When both `MinProfit` and `MinProfitPercent` are set, the larger of the two is required, so `MinProfit: 0.05` with `MinProfitPercent: 10` means "at least 10%, but never less than 5 cents".
 
-**Anti-manipulation:** market prices are easy to fake, so the plugin is deliberately conservative.
+#### Anti-manipulation
 
-- It uses the median sale price, not the lowest listing. The lowest listing is a single number that anyone can move with one cheap item.
-- It refuses to trust a price for an item that sold fewer than `MinVolume` times in the last 24 hours. Thin markets are exactly where a fake price survives.
+Market prices are easy to fake, so the plugin is deliberately conservative.
+
+- It uses the median sale price, not the lowest listing. Anyone can move the lowest listing with one cheap item.
+- It refuses to trust a price for an item that sold fewer than `MinVolume` times in the last 24 hours. Thin markets are where a fake price survives.
 - `MaxUnitPrice` rejects any single item priced above a cap, which stops one absurdly expensive item from making a bad trade look profitable.
-- Prices are only cached for an hour, so an artificial spike cannot be reused for long.
-- Anything it cannot price makes the rule not match. It never guesses, and it never treats an unknown item as worth zero.
+- Prices are cached for an hour, so an artificial spike cannot be reused for long.
+- Anything it cannot price makes the rule not match. It never guesses and never treats an unknown item as worth zero.
 
-Market prices are buyer prices and include Steam's fee, which is currently around 15% in total. The bot never receives that fee when it sells what it got, so a margin below it can still be a loss; keep `MinProfitPercent` above 15 if you plan to resell the items you receive.
+Market prices are buyer prices and include Steam's fee, which is currently around 15% in total. The bot never receives that fee when it sells what it got, so a margin below it can still be a loss. Keep `MinProfitPercent` above 15 if you plan to resell the items you receive.
 
 Steam's market feed is not an auction house with guaranteed liquidity, so treat this rule as a filter, not as a guarantee. If you trade in illiquid items, raise `MinVolume` and set a `MaxUnitPrice` that fits them.
 
 A rule with pricing or a market requirement but nothing to receive never matches, so value cannot leave your inventory for an empty trade.
 
-A rule that sets `Currency` to `Wallet` prices every lookup in the currency of the bot's own Steam wallet, which is the currency Steam shows that account and holds its balance in. It saves translating your wallet into a number, and it keeps working if the account moves to another region. If Steam has not reported a wallet currency for a bot, the rule cannot be priced and does not match.
+A rule that sets `Currency` to `Wallet` prices every lookup in the currency of the bot's own Steam wallet, which is the currency Steam shows that account and holds its balance in. That saves translating your wallet into a number, and it keeps working if the account moves to another region. If Steam has not reported a wallet currency for a bot, the rule cannot be priced and does not match.
 
 ### Trade hold
 
@@ -345,7 +345,7 @@ Steam can hold a trade for up to 15 days when the receiving account has no mobil
 | `TradeHold.MinDays` | `0` | Smallest hold in days the rule accepts. `0` includes trades that are not held at all. |
 | `TradeHold.MaxDays` | `15` | Largest hold in days the rule accepts. Set it to `0` to only accept trades that are not held. |
 
-`{ "MaxDays": 0 }` is the usual choice: it refuses escrowed trades and only accepts items that arrive immediately. Like every other requirement, an unknown hold never matches a rule that asks for one, so a failed lookup refuses the offer instead of accepting a hold you did not want.
+`{ "MaxDays": 0 }` is the usual choice. It refuses escrowed trades and only accepts items that arrive immediately. As with every other requirement, an unknown hold never matches a rule that asks for one, so a failed lookup refuses the offer instead of accepting a hold you did not want.
 
 ### Steam lookup limits
 
@@ -357,7 +357,7 @@ Rules that need a Steam price, gem value or card set size look the missing value
 | Steam gem values | 25 different item kinds |
 | Card set sizes | 15 different games |
 
-Already-cached values cost nothing and do not use up the budget. If a budget is reached while items are still left, those items stay unknown and any rule that needs them simply does not match; a warning naming the limit is written to the ASF log, rate-limited to once a minute per lookup type. Cached entries are kept for their freshness window (prices one hour, gem values and card set sizes seven days; failed lookups 30 minutes) and expired entries are pruned periodically, so a long-running bot does not retain them forever.
+Already-cached values cost nothing and do not use up the budget. If a budget is reached while items are still left, those items stay unknown and any rule that needs them does not match. The plugin writes a warning naming the limit to the ASF log, rate-limited to once a minute per lookup type. Cached entries are kept for their freshness window (prices one hour, gem values and card set sizes seven days, failed lookups 30 minutes). Expired entries are pruned periodically, so a long-running bot does not retain them forever.
 
 ### Item types
 
@@ -367,7 +367,7 @@ Already-cached values cost nothing and do not use up the budget. If a budget is 
 
 `Common`, `Uncommon`, `Rare`, `Mythical` (`Epic`), `Legendary` (`Exotic`), `Ancient` (`Extraordinary`), `Immortal` (`Contraband`), `Arcana`, `Unusual`, `Unknown`.
 
-> Steam only exposes the full rarity information for some item types. Cards usually only have `Common`, `Uncommon` or `Rare`.
+> Steam only exposes the full rarity information for some item types. Cards usually have only `Common`, `Uncommon` or `Rare`.
 
 ## Commands
 
@@ -383,7 +383,7 @@ Example: send `!TMP RULES` to the bot in Steam chat.
 
 ## Logging
 
-Every accepted or declined offer that matched a rule is logged with the offer ID and the rule description. Invalid rules are logged as errors during bot initialization, including the reason and the list of valid types/rarities.
+The plugin logs every accepted or declined offer that matched a rule with the offer ID and the rule description. It logs invalid rules as errors during bot initialization, including the reason and the list of valid types and rarities.
 
 ## Building from source
 
@@ -418,9 +418,7 @@ For ASF 7, add `-p:AsfMajor=7` to the test command as well.
 
 ## Contact
 
-- **Issues:** [github.com/killerboyyy777/trademanagerplus/issues](https://github.com/killerboyyy777/trademanagerplus/issues)
-- **Steam:** [steamcommunity.com/id/klb777](https://steamcommunity.com/id/klb777)
-- **Discord:** killerboyyy777
+Report problems at [github.com/killerboyyy777/trademanagerplus/issues](https://github.com/killerboyyy777/trademanagerplus/issues). My Steam profile is [steamcommunity.com/id/klb777](https://steamcommunity.com/id/klb777), and my Discord name is killerboyyy777.
 
 ## License
 

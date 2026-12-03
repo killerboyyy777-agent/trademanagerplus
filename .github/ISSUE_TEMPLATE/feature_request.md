@@ -6,14 +6,14 @@ labels: enhancement
 assignees: ''
 ---
 
-**What should the plugin do**
+## What the plugin should do
 
 Describe the trade you want to accept or decline, and which items are involved. A concrete offer is more useful than a general idea.
 
-**What you tried**
+## What you tried
 
-The closest rule you can write today, and why it is not enough for that trade.
+Give the closest rule you can write today, and explain why it does not cover that trade.
 
-**Anything else**
+## Anything else
 
-Prices you use, how often the trade happens, or how other tools handle it.
+Add the prices you use, how often the trade happens, and how other tools handle it.
