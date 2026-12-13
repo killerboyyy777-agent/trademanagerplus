@@ -1,7 +1,7 @@
 ### Improvements
 
 - ASF 7 now targets the stable 7.0.0.12 release. The V7 asset no longer targets 7.0.0.11. ASF 6.3.11.7 remains supported.
-- The scheduled ASF bump workflow opens a pull request instead of pushing to `main`. Direct pushes used to fail once branch protection required reviews and passing checks. The workflow now creates a `bump-asf-<version>` branch and opens the PR from it. It skips the run when that branch already exists.
+- The scheduled ASF bump workflow opens a pull request instead of pushing to `main`. Direct pushes used to fail once branch protection required reviews and passing checks. The workflow now creates a `bump-asf-<version>` branch and opens the PR from it. If an open PR already exists for that branch, the run stops. If the branch is left over from a closed PR, the workflow deletes it and opens a new PR.
 
 ### Upgrade notes
 

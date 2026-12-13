@@ -80,7 +80,7 @@ jobs:
         branch="bump-asf-${LATEST_ASF_RELEASE}"
 
         if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            if [ -n "$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number)" ]; then
+            if [ -n "$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number --jq '.[0].number')" ]; then
                 echo "An open PR already exists for $branch."
                 exit
             fi
