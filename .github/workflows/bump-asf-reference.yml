@@ -112,4 +112,4 @@ jobs:
           --base "$DEFAULT_BRANCH" \
           --head "$branch" \
           --title "Automatic ArchiSteamFarm reference update to ${LATEST_ASF_RELEASE}" \
-          --body "Bumps the ASF reference branch in .gitmodules to ${LATEST_ASF_RELEASE}. The submodule commit is unchanged, so CI still builds against the pinned ASF 6 commit and this ASF 7 release. If this PR was created with the default GITHUB_TOKEN, its checks will not start automatically. Push a commit to the branch to trigger them."
+          --body "Bumps the ASF reference branch in .gitmodules to ${LATEST_ASF_RELEASE}. The submodule commit is unchanged, so CI still builds against the pinned ASF 6 commit and this ASF 7 release."
