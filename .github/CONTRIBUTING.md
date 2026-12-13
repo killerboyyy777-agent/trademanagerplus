@@ -10,7 +10,7 @@ Open an [issue](https://github.com/killerboyyy777/trademanagerplus/issues/new/ch
 
 1. Fork the repository and create a branch for your change.
 2. Make the change, with a test for any new behaviour.
-3. Open a pull request against `main`. The CI matrix builds and tests both ASF 6.3.11.7 and ASF 7.0.0.11 on Windows, Linux and macOS, in Debug and Release.
+3. Open a pull request against `main`. The CI matrix builds and tests both ASF 6.3.11.7 and ASF 7.0.0.12 on Windows, Linux and macOS, in Debug and Release.
 4. Keep the pull request focused. Unrelated cleanups belong in their own pull request.
 
 Do not push to `main` directly.
@@ -29,8 +29,8 @@ dotnet test TradeManagerPlus.Tests -c Release
 ASF 7 (.NET 11 SDK), from the same checkout:
 
 ```sh
-git -C ArchiSteamFarm fetch origin tag 7.0.0.11 --no-tags
-git -C ArchiSteamFarm switch --detach 7.0.0.11
+git -C ArchiSteamFarm fetch origin tag 7.0.0.12 --no-tags
+git -C ArchiSteamFarm switch --detach 7.0.0.12
 git -C ArchiSteamFarm submodule update --init --recursive
 dotnet build trademanagerplus.sln -c Release -p:AsfMajor=7
 dotnet test TradeManagerPlus.Tests -c Release -p:AsfMajor=7

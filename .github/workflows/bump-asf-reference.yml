@@ -18,6 +18,7 @@ env:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   main:
@@ -49,6 +50,7 @@ jobs:
     - name: Update ASF reference if needed
       env:
         LATEST_ASF_RELEASE: ${{ steps.asf-release.outputs.release }}
+        GH_TOKEN: ${{ env.PUSH_GITHUB_TOKEN }}
       shell: sh
       run: |
         set -eu
@@ -56,6 +58,13 @@ jobs:
         current_version="$(git config -f .gitmodules submodule.ArchiSteamFarm.branch)"
 
         if dpkg --compare-versions "$current_version" "ge" "$LATEST_ASF_RELEASE"; then
+            exit
+        fi
+
+        branch="bump-asf-${LATEST_ASF_RELEASE}"
+
+        if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            echo "Branch $branch already exists. Check the open pull request before creating another one."
             exit
         fi
 
@@ -73,6 +82,13 @@ jobs:
             git config --local user.name "GitHub Action"
         fi
 
+        git switch -c "$branch"
         git commit -m "Automatic ArchiSteamFarm reference update to ${LATEST_ASF_RELEASE}"
+        git push origin "$branch"
 
-        git push
+        gh pr create \
+          --repo "$GITHUB_REPOSITORY" \
+          --base "${{ github.event.repository.default_branch }}" \
+          --head "$branch" \
+          --title "Automatic ArchiSteamFarm reference update to ${LATEST_ASF_RELEASE}" \
+          --body "Bumps the ASF reference branch in .gitmodules to ${LATEST_ASF_RELEASE}. The submodule commit is unchanged, so CI still builds against the pinned ASF 6 commit and this ASF 7 release. If this PR was created with the default GITHUB_TOKEN, its checks will not start automatically. Push a commit to the branch to trigger them."

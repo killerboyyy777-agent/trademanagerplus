@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release is supported. If you report a problem, first check that it still happens with the newest plugin version and a supported ArchiSteamFarm version (6.3.11.7 or 7.0.0.11).
+Only the latest release is supported. If you report a problem, first check that it still happens with the newest plugin version and a supported ArchiSteamFarm version (6.3.11.7 or 7.0.0.12).
 
 ## Reporting a vulnerability
 

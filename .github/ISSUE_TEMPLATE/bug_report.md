@@ -16,7 +16,7 @@ Include the release you installed (for example `1.0.0.0`), or the commit if you 
 
 ## ArchiSteamFarm version and variant
 
-Give the version, for example `6.3.11.7` or `7.0.0.11`, and say whether you run `ASF-generic` or another variant.
+Give the version, for example `6.3.11.7` or `7.0.0.12`, and say whether you run `ASF-generic` or another variant.
 
 ## Configuration
 
