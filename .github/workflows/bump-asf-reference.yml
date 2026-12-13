@@ -14,15 +14,19 @@ env:
   # You can specify your own credentials if you'd like to, simply change ARCHIBOT_GPG_PRIVATE_KEY and/or ARCHIBOT_GITHUB_TOKEN secrets here to the ones you want to use
   GPG_PRIVATE_KEY: ${{ secrets.ARCHIBOT_GPG_PRIVATE_KEY }} # Optional, if secret not provided, will skip signing commit with GPG key
   PUSH_GITHUB_TOKEN: ${{ secrets.ARCHIBOT_GITHUB_TOKEN || secrets.GITHUB_TOKEN }} # Optional, if secret not provided, will use the default token
+  HAS_PUSH_TOKEN: ${{ secrets.ARCHIBOT_GITHUB_TOKEN != '' }}
   RELEASE_TYPE: stable # Recommended to choose one from: stable (latest ASF stable release), nodraft (latest ASF release, including pre-releases, but without drafts)
 
-permissions:
-  contents: write
-  pull-requests: write
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   main:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
     - name: Checkout code
@@ -51,9 +55,21 @@ jobs:
       env:
         LATEST_ASF_RELEASE: ${{ steps.asf-release.outputs.release }}
         GH_TOKEN: ${{ env.PUSH_GITHUB_TOKEN }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        HAS_PUSH_TOKEN: ${{ env.HAS_PUSH_TOKEN }}
       shell: sh
       run: |
         set -eu
+
+        if [ "$HAS_PUSH_TOKEN" != "true" ]; then
+            echo "No ARCHIBOT_GITHUB_TOKEN secret is set. A PR opened with the default GITHUB_TOKEN would not start its checks, so this run stops without changing the reference."
+            exit
+        fi
+
+        if ! printf '%s' "$LATEST_ASF_RELEASE" | grep -Eq '^[0-9]+(\.[0-9]+)+$'; then
+            echo "The latest ASF release is missing or is not a version number: '$LATEST_ASF_RELEASE'"
+            exit 1
+        fi
 
         current_version="$(git config -f .gitmodules submodule.ArchiSteamFarm.branch)"
 
@@ -64,8 +80,13 @@ jobs:
         branch="bump-asf-${LATEST_ASF_RELEASE}"
 
         if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            echo "Branch $branch already exists. Check the open pull request before creating another one."
-            exit
+            if [ -n "$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number)" ]; then
+                echo "An open PR already exists for $branch."
+                exit
+            fi
+
+            echo "Branch $branch has no open PR. Deleting it before opening a replacement."
+            git push origin --delete "$branch"
         fi
 
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -88,7 +109,7 @@ jobs:
 
         gh pr create \
           --repo "$GITHUB_REPOSITORY" \
-          --base "${{ github.event.repository.default_branch }}" \
+          --base "$DEFAULT_BRANCH" \
           --head "$branch" \
           --title "Automatic ArchiSteamFarm reference update to ${LATEST_ASF_RELEASE}" \
           --body "Bumps the ASF reference branch in .gitmodules to ${LATEST_ASF_RELEASE}. The submodule commit is unchanged, so CI still builds against the pinned ASF 6 commit and this ASF 7 release. If this PR was created with the default GITHUB_TOKEN, its checks will not start automatically. Push a commit to the branch to trigger them."

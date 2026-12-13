@@ -7,7 +7,7 @@
 
 No rule syntax changes in this release. Existing configurations keep working unchanged. ASF 6 users keep using `TradeManagerPlus.zip`. ASF 7.0.0.12 users use `TradeManagerPlus-V7.zip` and need .NET 11.
 
-A PR opened by the default `GITHUB_TOKEN` does not start its checks automatically. Push a commit to the branch if checks do not appear.
+The scheduled bump workflow needs the `ARCHIBOT_GITHUB_TOKEN` secret. A PR opened with the default `GITHUB_TOKEN` does not start its checks, so the workflow stops without changing the reference when that secret is missing.
 
 ### Compatibility
 
